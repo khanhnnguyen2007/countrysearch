@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UN Country Pattern Search</title>
+
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #111;
+            color: #f5f5f5;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 600px;
+            margin-top: 80px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        p {
+            color: #aaa;
+            margin-bottom: 20px;
+        }
+
+        .input-wrap {
+            position: relative;
+            width: 100%;
+        }
+
+        input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 16px 54px 16px 16px;
+            font-size: 28px;
+            text-align: center;
+            border: none;
+            border-radius: 8px;
+            outline: none;
+            background: #222;
+            color: #fff;
+            font-family: "Courier New", Consolas, Menlo, Monaco, monospace;
+            letter-spacing: 0.18em;
+        }
+
+        #charCount {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 12px;
+            color: #777;
+            font-family: Arial, sans-serif;
+            letter-spacing: 0;
+            pointer-events: none;
+        }
+
+        .count {
+            margin: 18px 0;
+            color: #aaa;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            text-align: left;
+        }
+
+        li {
+            background: #1c1c1c;
+            margin-bottom: 8px;
+            padding: 12px 16px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .country-length {
+            color: #777;
+            font-size: 13px;
+            margin-left: 16px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>UN Country Pattern Search</h1>
+        <p>Press Option / Alt / Control / Command to insert a wildcard "_"</p>
+
+        <div class="input-wrap">
+            <input id="searchInput" type="text" placeholder="Example: C____" autocomplete="off" />
+            <span id="charCount">0</span>
+        </div>
+
+        <div id="count" class="count"></div>
+        <ul id="results"></ul>
+    </div>
+
+    <script>
+        const countries = [
+            "Chad",
+            "Cuba",
+            "Fiji",
+            "Iran",
+            "Iraq",
+            "Laos",
+            "Mali",
+            "Oman",
+            "Peru",
+            "Togo",
+            "Benin",
+            "Chile",
+            "China",
+            "Congo",
+            "Egypt",
+            "Gabon",
+            "Ghana",
+            "Haiti",
+            "India",
+            "Italy",
+            "Japan",
+            "Kenya",
+            "Libya",
+            "Nauru",
+            "Nepal",
+            "Niger",
+            "Palau",
+            "Qatar",
+            "Samoa",
+            "Spain",
+            "Sudan",
+            "Syria",
+            "Tonga",
+            "Yemen",
+            "Angola",
+            "Belize",
+            "Bhutan",
+            "Bosnia",
+            "Brazil",
+            "Brunei",
+            "Canada",
+            "Cyprus",
+            "France",
+            "Gambia",
+            "Greece",
+            "Guinea",
+            "Guyana",
+            "Israel",
+            "Jordan",
+            "Kosovo",
+            "Kuwait",
+            "Latvia",
+            "Malawi",
+            "Mexico",
+            "Monaco",
+            "Norway",
+            "Panama",
+            "Poland",
+            "Russia",
+            "Rwanda",
+            "Serbia",
+            "Sweden",
+            "Taiwan",
+            "Turkey",
+            "Tuvalu",
+            "Uganda",
+            "Zambia",
+            "Albania",
+            "Algeria",
+            "Andorra",
+            "Antigua",
+            "Armenia",
+            "Austria",
+            "Bahamas",
+            "Bahrain",
+            "Belarus",
+            "Belgium",
+            "Bolivia",
+            "Burundi",
+            "Comoros",
+            "Croatia",
+            "Denmark",
+            "Ecuador",
+            "Eritrea",
+            "Estonia",
+            "Finland",
+            "Georgia",
+            "Germany",
+            "Grenada",
+            "Hungary",
+            "Iceland",
+            "Ireland",
+            "Jamaica",
+            "Lebanon",
+            "Lesotho",
+            "Liberia",
+            "Moldova",
+            "Morocco",
+            "Myanmar",
+            "Namibia",
+            "Nigeria",
+            "Romania",
+            "Senegal",
+            "Somalia",
+            "Tunisia",
+            "Ukraine",
+            "Uruguay",
+            "Vanuatu",
+            "Vietnam",
+            "Barbados",
+            "Botswana",
+            "Bulgaria",
+            "Cambodia",
+            "Cameroon",
+            "Colombia",
+            "Djibouti",
+            "Dominica",
+            "Eswatini",
+            "Ethiopia",
+            "Honduras",
+            "Kiribati",
+            "Malaysia",
+            "Maldives",
+            "Mongolia",
+            "Pakistan",
+            "Paraguay",
+            "Portugal",
+            "Slovakia",
+            "Slovenia",
+            "Suriname",
+            "Tanzania",
+            "Thailand",
+            "Zimbabwe",
+            "Argentina",
+            "Australia",
+            "Guatemala",
+            "Indonesia",
+            "Lithuania",
+            "Mauritius",
+            "Nicaragua",
+            "Singapore",
+            "Sri Lanka",
+            "Venezuela",
+            "Azerbaijan",
+            "Bangladesh",
+            "Cabo Verde",
+            "Cape Verde",
+            "Costa Rica",
+            "Kazakhstan",
+            "Kyrgyzstan",
+            "Luxembourg",
+            "Madagascar",
+            "Mauritania",
+            "Micronesia",
+            "Montenegro",
+            "Mozambique",
+            "San Marino",
+            "Seychelles",
+            "Tajikistan",
+            "Uzbekistan",
+            "Afghanistan",
+            "El Salvador",
+            "Ivory Coast",
+            "Netherlands",
+            "New Zealand",
+            "North Korea",
+            "Philippines",
+            "Saint Lucia",
+            "South Korea",
+            "South Sudan",
+            "Switzerland",
+            "Burkina Faso",
+            "Saudi Arabia",
+            "Sierra Leone",
+            "South Africa",
+            "Turkmenistan",
+            "Vatican City",
+            "Liechtenstein",
+            "United States",
+            "Czech Republic",
+            "United Kingdom",
+            "North Macedonia",
+            "Solomon Islands",
+            "Marshall Islands",
+            "Papua New Guinea",
+            "Dominican Republic",
+            "Trinidad and Tobago",
+            "United Arab Emirates",
+            "Sao Tome and Principe",
+        ];
+
+        const input = document.getElementById("searchInput");
+        const results = document.getElementById("results");
+        const count = document.getElementById("count");
+        const charCount = document.getElementById("charCount");
+
+        function normalizeCountryName(name) {
+            return name.toLowerCase();
+        }
+
+        function cleanInputPattern(pattern) {
+            return pattern.toLowerCase();
+        }
+
+        function matchesPattern(country, pattern) {
+            const cleanCountry = normalizeCountryName(country);
+            const cleanPattern = cleanInputPattern(pattern);
+
+            if (cleanPattern.length === 0) {
+                return true;
+            }
+
+            const usedLetters = new Set(
+                cleanPattern
+                    .split("")
+                    .filter(char => char !== "_" && char !== " " && /\p{L}/u.test(char))
+            );
+
+            const mustBeExactLength = cleanPattern.endsWith("_");
+
+            if (mustBeExactLength && cleanCountry.length !== cleanPattern.length) {
+                return false;
+            }
+
+            if (!mustBeExactLength && cleanPattern.length > cleanCountry.length) {
+                return false;
+            }
+
+            for (let i = 0; i < cleanPattern.length; i++) {
+                const patternChar = cleanPattern[i];
+                const countryChar = cleanCountry[i];
+
+                if (patternChar === "_") {
+                    const countryCharIsLetter = /\p{L}/u.test(countryChar);
+
+                    if (!countryCharIsLetter || usedLetters.has(countryChar)) {
+                        return false;
+                    }
+
+                    continue;
+                }
+
+                if (patternChar !== countryChar) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        function renderResults() {
+            const pattern = input.value;
+            const cleanPattern = cleanInputPattern(pattern);
+
+            charCount.textContent = cleanPattern.length;
+
+            const matchedCountries = countries.filter(country => {
+                return matchesPattern(country, pattern);
+            });
+
+            count.textContent = `${matchedCountries.length} match${matchedCountries.length === 1 ? "" : "es"}`;
+            results.innerHTML = "";
+
+            matchedCountries.forEach(country => {
+                const li = document.createElement("li");
+
+                const countryName = document.createElement("span");
+                countryName.textContent = country;
+
+                const countryLength = document.createElement("span");
+                countryLength.textContent = country.length;
+                countryLength.className = "country-length";
+
+                li.appendChild(countryName);
+                li.appendChild(countryLength);
+
+                results.appendChild(li);
+            });
+        }
+
+        function insertWildcard() {
+            const start = input.selectionStart;
+            const end = input.selectionEnd;
+            const value = input.value;
+
+            input.value = value.slice(0, start) + "_" + value.slice(end);
+
+            const newCursorPosition = start + 1;
+            input.setSelectionRange(newCursorPosition, newCursorPosition);
+
+            renderResults();
+        }
+
+        input.addEventListener("keydown", function (event) {
+            if (
+                (event.key === "Alt" ||
+                    event.key === "Control" ||
+                    event.key === "Meta") &&
+                !event.repeat
+            ) {
+                event.preventDefault();
+                insertWildcard();
+            }
+        });
+
+        input.addEventListener("input", renderResults);
+
+        renderResults();
+    </script>
+</body>
+
+</html>
